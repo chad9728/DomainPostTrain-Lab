@@ -1,0 +1,20 @@
+{
+  "counts": {
+    "critical": 0,
+    "held_out": 24,
+    "info": 0,
+    "near_train": 6,
+    "test": 18,
+    "train": 15,
+    "validation": 6,
+    "warning": 0
+  },
+  "fail_on_near": false,
+  "findings": [],
+  "near_threshold": 0.9,
+  "notes": [
+    "near_train intentionally reuses training document groups; it is not held out.",
+    "A clean audit does not prove the absence of semantic or pretraining leakage."
+  ],
+  "passed": true
+}

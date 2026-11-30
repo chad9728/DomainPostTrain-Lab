@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a focused improvement to reproducibility or experimental value
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User or research problem
+      description: What cannot be done reliably today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed interface and controlled behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and scope
+      description: Why does this belong in the lab rather than a separate tool?
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require private data, credentials, or GPU pull-request CI
+          required: true
+        - label: I will include tests and documentation for the change
+          required: true

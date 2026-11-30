@@ -1,0 +1,18 @@
+{
+  "dataset_version": "0.1.0",
+  "inputs": {
+    "annotations": "7d3c9d286426550840b3d97a9c68137071e8fbc6e2dee5c128db995e24cf9ef9",
+    "documents": "1b87797f2dac6a2a00dec91af17f5c3cecdc8b608d112415c868c46ece872842"
+  },
+  "outputs": {
+    "documents.jsonl": "8bdca2bbbf5d39b17e419dad72b3895320fa57f34df4a01f291ec457b555aa8c",
+    "near_train.jsonl": "c834656f03388ed1f357915ba97c63a45db5ca51a3a081139a38697a0d36de61",
+    "raw.jsonl": "5a8d8d13367623e36d09af975108d85235301ae96d24a4e4c91c36b41aa30537",
+    "raw_train.jsonl": "c4cb9268f0a7a7ae983b671c55087df851ee876b7c8953f6edb57682dac80729",
+    "rejected.jsonl": "981638c71282cc10677f941dde7efe021501c237253e4a4c19089f33407c023e",
+    "test.jsonl": "d51a074a6d986761073b53b7a54af5cf18d044430a6fa9c53fbb909fe4779a43",
+    "train.jsonl": "9e398dfc775a80ef4dcfd48d8eb170f1907dd8ce297148d16e9a379d7d03f4ae",
+    "validation.jsonl": "4b88feae5961a24fbf0f8b8c9ebbad77f83a0943f87efc9af64ee64faf7cf202"
+  },
+  "source_license": "CC0-1.0"
+}

@@ -1,0 +1,26 @@
+name: lora-r16-clean
+output_dir: ../../artifacts/lora-r16-clean
+data_path: ../../data/processed/train.jsonl
+eval_data_path: ../../data/processed/validation.jsonl
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+revision: null
+seed: 42
+max_length: 512
+epochs: 2.0
+learning_rate: 0.0002
+batch_size: 1
+gradient_accumulation_steps: 8
+warmup_ratio: 0.03
+weight_decay: 0.0
+logging_steps: 1
+save_steps: 50
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+use_4bit: false
+gradient_checkpointing: true
+bf16: false
+fp16: true
+optim: adamw_torch
+resume_from_checkpoint: null

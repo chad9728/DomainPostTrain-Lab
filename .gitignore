@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.pip-cache/
+.coverage
+htmlcov/
+build/
+dist/
+.venv/
+venv/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Training and generated run artifacts
+artifacts/*
+!artifacts/.gitkeep
+runs/*
+!runs/.gitkeep
+*.ckpt
+*.pt
+*.pth
+
+# Notebooks / editors / OS
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+
+# Logs and caches
+*.log
+.wandb/
+wandb/
+hf_cache/

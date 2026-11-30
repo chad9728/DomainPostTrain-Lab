@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducibility, data, training, retrieval, or evaluation defect
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never include credentials, private data, or proprietary model outputs.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Commands, config, and a small public input if applicable
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python, hardware; include model/dependency versions only for real-model runs
+    validations:
+      required: true
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Public logs or run metadata
+      description: Redact absolute/private paths and secrets

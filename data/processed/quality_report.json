@@ -1,0 +1,20 @@
+{
+  "clean_count": 45,
+  "counts_by_split": {
+    "near_train": 6,
+    "test": 18,
+    "train": 15,
+    "validation": 6
+  },
+  "grounding_rule": "At least one normalized reference answer must occur in the source document.",
+  "min_question_chars": 4,
+  "near_duplicate_threshold": 0.9,
+  "raw_count": 49,
+  "rejected_count": 4,
+  "rejection_reasons": {
+    "answer_not_grounded_in_document": 1,
+    "exact_duplicate_question": 1,
+    "near_duplicate_question": 1,
+    "question_too_short": 1
+  }
+}

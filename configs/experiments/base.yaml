@@ -1,0 +1,18 @@
+name: qwen25-05b-base-held-out
+system: base
+dataset: ../../data/processed/test.jsonl
+seed: 42
+model:
+  backend: hf
+  model_name: Qwen/Qwen2.5-0.5B-Instruct
+  revision: null  # Pin an immutable commit hash for a research release.
+  adapter_path: null
+  device: auto
+  dtype: auto
+  trust_remote_code: false
+  load_in_4bit: false
+retrieval:
+  top_k: 3
+generation:
+  max_new_tokens: 96
+  temperature: 0.0
