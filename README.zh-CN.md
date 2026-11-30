@@ -1,65 +1,59 @@
-# DomainPostTrain-Lab
+<div align="center">
+  <img src="docs/assets/dptl-banner.png" alt="DomainPostTrain-Lab：Base、SFT、RAG 与 SFT+RAG 受控实验" width="100%">
 
-简体中文 · [English](README.md)
+  <p>
+    <a href="https://github.com/chad9728/DomainPostTrain-Lab/actions/workflows/ci.yml"><img src="https://github.com/chad9728/DomainPostTrain-Lab/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/代码-Apache--2.0-22C55E?style=flat-square" alt="Apache 2.0"></a>
+    <img src="https://img.shields.io/badge/离线演示-无需_GPU-0EA5E9?style=flat-square" alt="离线演示，无需 GPU">
+  </p>
 
-**用一套公开、可复现的实验回答一个具体问题：对于领域小模型问答，SFT、RAG 与 SFT＋RAG 分别在什么条件下有帮助，代价是什么？**
+  <p>
+    <a href="#快速开始">快速开始</a> ·
+    <a href="#四组受控系统">四组系统</a> ·
+    <a href="#必做实验矩阵">实验矩阵</a> ·
+    <a href="docs/architecture.md">架构</a> ·
+    <a href="docs/results.md">结果</a> ·
+    <a href="README.md"><strong>English</strong></a>
+  </p>
+</div>
 
-这不是另一个 LoRA 教程。仓库包含按文档隔离的数据、泄漏审计、真实 PEFT 训练、确定性检索与指标、四组严格对照、通用能力保留测试、成本记录，以及逐样本失败分析。
+## 应该微调、检索，还是两者结合？
 
-> **当前状态：v0.1 研究代码。** 离线闭环已测试；真实模型结果未运行前，不在 README 预填分数或提升幅度。附带的 12 篇原创虚构手册用于验证流程，规模不足以支持广泛研究结论。
+**DomainPostTrain-Lab 是一套可复现的领域问答实验工具：用同一套数据边界、生成设置和评测协议比较 Base、SFT、RAG 与 SFT＋RAG，并记录成本与逐样本失败。**
 
-## 项目解决什么问题
+它不只是一个 LoRA Notebook。项目把模糊的“要不要微调”转化为明确的实验约束：文档隔离、受控实验臂、固定评测集、可审计产物，以及不预填成绩的结果台账。
 
-常见领域 QA 实验容易出现训练/测试文档重叠、用测试集选参、只报一个平均分等问题。本项目把实验约束写进代码：
+> [!IMPORTANT]
+> **当前为 v0.1 研究代码：**离线软件闭环和远程 CI 已通过，真实模型成绩仍待运行。附带的 12 篇虚构手册用于验证流程，不是广泛领域 benchmark。
 
-- **文档级隔离**：验证、测试文档与 SFT 训练文档不重叠；
-- **四组对照**：Base、SFT、RAG、SFT＋RAG 共用生成与评测设置；
-- **必做消融**：原始/清洗数据、两组 LoRA 参数、近似训练/真正 held-out、通用能力保留；
-- **失败分层**：区分错误回答、检索缺失、过度拒答、无依据回答与通用能力错误；
-- **可审计**：记录提示词版本、模型和适配器路径、数据哈希、种子、依赖版本、延迟、token、训练耗时和峰值显存；
-- **不过度结论化**：优先确定性检查，词面 groundedness 明确标为代理指标，bootstrap 区间不等于因果证明。
+## 为可信对照而设计
 
-## 架构
+| 干净的数据边界 | 受控的模型实验 | 超越平均分的证据 |
+|---|---|---|
+| 按文档组切分<br>完全与近似重复检查<br>答案溯源与内容泄漏审计 | PEFT LoRA／QLoRA<br>共享提示词与生成设置<br>近似训练、held-out、通用能力集 | 原始预测与失败案例<br>配对 bootstrap 区间<br>延迟、token、训练时间与显存 |
 
-```mermaid
-flowchart LR
-    A[原创 JSONL 文档与标注] --> B[溯源校验、清洗、去重]
-    B --> C[按文档组划分训练/验证/测试]
-    C --> D[泄漏审计]
-    C --> E[LoRA / QLoRA SFT]
-    C --> F[BM25 检索语料]
-    G[基础 HF 模型] --> H{实验臂}
-    E --> H
-    F --> H
-    H --> I[Base / SFT / RAG / SFT+RAG 预测]
-    I --> J[确定性指标、延迟、token]
-    J --> K[配对比较与失败案例]
-```
+**目标不是让某一种方法“必胜”，而是让比较过程可信。**
 
-组件边界和产物格式见 [docs/architecture.md](docs/architecture.md)。
+## 快速开始
 
-## 10 分钟离线快速开始
-
-需要 Python 3.10+ 和 pip，不需要 GPU，也不下载模型。
+**Python 3.10+ · 无需 GPU · 无需下载模型**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate             # Windows：.venv\Scripts\activate
 python -m pip install --upgrade pip
 pip install -e '.[dev]'
-bash examples/run_offline.sh          # Windows 可按 examples/README.md 逐条运行
+bash examples/run_offline.sh          # Windows：见 examples/README.md
 ```
 
-脚本会：
+脚本会构建数据集、过滤 4 条故意构造的异常标注、执行泄漏审计、运行离线 Base 与 RAG，并在 `runs/offline-comparison/comparison.md` 生成配对报告。
 
-1. 从 49 条原始标注生成 15 条训练、6 条近似训练、6 条验证和 18 条 held-out 测试样本；
-2. 过滤 4 条故意构造的异常标注，执行泄漏审计；
-3. 运行离线 Base 和 RAG 两臂；
-4. 生成 `runs/offline-comparison/comparison.md`、单实验报告、预测和失败案例。
+| 确定性样例数据 | 清洗后样本 | 故意异常样本 | Held-out 测试 |
+|---:|---:|---:|---:|
+| 49 条原始标注 | 45 | 4 | 18 |
 
-`extractive` 只是透明的软件测试替身，不是语言模型。其报告固定标记 `research_valid=false`，**不能用于证明 SFT 或大模型效果**。
-
-单条 RAG 演示：
+体验一条带来源的检索回答：
 
 ```bash
 dptl ask \
@@ -68,11 +62,49 @@ dptl ask \
   --show-context
 ```
 
+> [!NOTE]
+> `extractive` 是透明的软件测试替身，不是语言模型。其报告固定包含 `research_valid=false`，不能用于证明模型质量或训练提升。
+
+## 四组受控系统
+
+| 系统 | 领域知识来源 | 训练成本 | 核心问题 |
+|---|---|---|---|
+| **Base** | 仅基础模型预训练权重 | 无 | 原始模型已经知道什么？ |
+| **SFT** | 使用清洗样本训练的 LoRA 适配器 | 需要训练 | 领域监督能否泛化？ |
+| **RAG** | 从文档语料检索 BM25 上下文 | 无需训练适配器 | 外部证据能否补足知识缺口？ |
+| **SFT＋RAG** | 适配器与检索上下文 | 训练＋检索 | 两种方法在当前设置下是否互补？ |
+
+```mermaid
+flowchart LR
+    A[文档与标注] --> B[清洗 · 切分 · 审计]
+    M[基础 HF 模型] --> C{受控实验臂}
+    B --> C
+    B --> S[LoRA / QLoRA 适配器]
+    B --> R[BM25 检索语料]
+    S --> C
+    R --> C
+    C --> D[Base / SFT / RAG / SFT＋RAG]
+    D --> E[预测与失败案例]
+    E --> F[指标 · 成本 · 配对比较]
+```
+
+实现边界和产物格式见[架构文档](docs/architecture.md)。
+
+## 必做实验矩阵
+
+| 研究问题 | 受控对照 | 选参与评测规则 |
+|---|---|---|
+| 数据清洗是否有效？ | `lora_r8_raw` vs `lora_r8_clean` | 验证集选参，随后冻结测试 |
+| LoRA 容量如何选？ | rank/alpha 8/16 vs 16/32 | 仅使用验证集 |
+| 选 SFT、RAG 还是二者结合？ | Base / SFT / RAG / SFT＋RAG | 同一 held-out 测试与生成设置 |
+| 记忆还是泛化？ | 近似训练 vs held-out 问题 | 分别生成配对报告 |
+| 通用能力是否退化？ | Base vs SFT，关闭检索 | `evals/general.jsonl` |
+| 拒答与幻觉代理？ | 所有领域实验臂 | 3 条不可回答测试 |
+| 提升需要多少成本？ | 训练摘要＋运行实测 | 只记录实际测量值 |
+
+完整协议见[评测文档](docs/evaluation.md)。[结果台账](docs/results.md) 用于登记真实产物，不是在训练前填好的宣传表。
+
 ## 真实 LoRA／QLoRA 训练
-
-先安装适合本机的 PyTorch，再安装训练依赖。QLoRA 路径目前要求 Linux、CUDA 与 bitsandbytes；普通 LoRA 能否使用 CPU/其他后端取决于所选模型和 PyTorch 支持。
-
-**硬件注意：**随附训练 YAML 为 CUDA 设置了 `fp16: true`。在 CPU 或 Apple Silicon/MPS 上实验时，应使用普通 LoRA，并在确认 PyTorch/模型支持后改为 `fp16: false`；QLoRA 仍只支持 CUDA。推理 `device: auto` 目前优先 CUDA，否则使用 CPU，不会自动选择 MPS，也不宣称 MPS 已验证。正式研究发布前请把 `revision` 固定为基础模型的不可变 commit。
 
 ```bash
 pip install -e '.[train]'
@@ -81,40 +113,48 @@ pip install -e '.[train]'
 dptl train --config configs/training/lora_r8_clean.yaml
 dptl train --config configs/training/lora_r16_clean.yaml
 
-# 验证集选定适配器后，运行冻结的测试矩阵。
+# 选定后运行冻结的完整矩阵。
 ADAPTER="$PWD/artifacts/lora-r8-clean" bash examples/run_matrix.sh
 ```
 
-默认示例将 `Qwen/Qwen2.5-0.5B-Instruct` 作为可替换基础模型。仓库不附带模型权重或运行硬件；下载和再分发前必须检查该模型最新许可证与使用条款。
-
-数据过滤消融和 QLoRA：
+补充消融：
 
 ```bash
 dptl train --config configs/training/lora_r8_raw.yaml
 dptl train --config configs/training/lora_r8_qlora.yaml
 ```
 
-训练入口会拒绝覆盖非空目录（显式恢复训练除外）、拒绝混入测试或近似训练记录、用 `-100` 遮罩提示词 loss，并禁止截断答案。产物目录包含 `training_summary.json`、`training_log.json`、tokenizer 文件和生成的模型卡。
+默认示例将 `Qwen/Qwen2.5-0.5B-Instruct` 作为可替换基础模型，不附带第三方权重。正式研究发布前请检查模型许可证，并把 `revision` 固定为不可变 commit。
 
-## 必做实验矩阵
+训练使用 `-100` 遮罩提示词、保留 answer＋EOS loss、拒绝截断答案、检查自定义训练/验证文件隔离，并保存 tokenizer、日志、来源信息和自动生成的模型卡。
 
-| 研究问题 | 对照 | 数据与规则 |
-|---|---|---|
-| 数据清洗是否有效？ | `lora_r8_raw` vs `lora_r8_clean` | 先验证集，后冻结测试 |
-| LoRA 参数影响？ | rank/alpha 8/16 vs 16/32 | 验证集选参 |
-| 选 SFT 还是 RAG？ | Base / SFT / RAG / SFT＋RAG | held-out 测试 |
-| 记忆还是泛化？ | Base vs SFT，近似训练 vs held-out | 分别配对报告 |
-| 通用能力退化？ | Base vs SFT，关闭检索 | `evals/general.jsonl` |
-| 拒答与幻觉代理？ | 所有领域实验臂 | 3 条不可回答测试 |
-| 成本是多少？ | 训练摘要＋推理 token/延迟 | 只记录实测值 |
+<details>
+<summary><strong>硬件与精度说明</strong></summary>
 
-完整命令和分析规则见 [docs/evaluation.md](docs/evaluation.md)；[docs/results.md](docs/results.md) 是结果台账，不是预先填好的宣传表。
+- QLoRA 需要 Linux、CUDA 和可用的 bitsandbytes。
+- 随附训练 YAML 为 CUDA 设置了 `fp16: true`。CPU 或 Apple Silicon/MPS 实验应使用普通 LoRA，并在确认模型/PyTorch 支持后改为 `fp16: false`。
+- 推理 `device: auto` 优先 CUDA，否则使用 CPU；不会自动选择 MPS，也不宣称 MPS 已验证。
+- PR CI 有意不下载大模型、不执行 GPU 训练。
 
-## CLI
+</details>
+
+## 每次运行保留什么？
+
+```text
+predictions.jsonl       原始回答、检索来源、逐样本状态
+failures.jsonl          错误回答、检索缺失、拒答失败
+metadata.json           模型版本、提示词、种子、数据哈希、环境
+summary.json            确定性指标、延迟与 token 统计
+report.md               可阅读的单实验报告
+```
+
+配对比较还会检查受控元数据，输出 `comparison.md`、bootstrap 区间、新增/修复/持续失败，以及来源差异警告。
+
+<details>
+<summary><strong>CLI 命令</strong></summary>
 
 ```bash
 dptl build-data
-# 查看 data/processed/quality_report.json 与 leakage_report.json
 dptl audit-data --fail-on-near
 
 dptl evaluate --config configs/experiments/base.yaml --output runs/base
@@ -127,9 +167,12 @@ dptl compare \
   --baseline base --output runs/comparison
 ```
 
-`--dataset`、`--adapter-path` 等覆盖参数会写入运行元数据。Base/RAG 如果携带适配器会直接报错，避免对照组被意外污染。
+Base／RAG 携带适配器会直接报错，避免对照组被意外污染。
 
-## 目录
+</details>
+
+<details>
+<summary><strong>仓库目录</strong></summary>
 
 ```text
 src/domainposttrain/       数据、检索、训练、推理、指标、报告、CLI
@@ -145,7 +188,21 @@ artifacts/                 本地适配器（忽略提交）
 runs/                      本地实验产物（忽略提交）
 ```
 
-## 开发与 CI
+</details>
+
+## 文档导航
+
+| 文档 | 内容 |
+|---|---|
+| [架构](docs/architecture.md) | 模块边界、数据流与产物 |
+| [评测协议](docs/evaluation.md) | 指标、配对比较与选参规则 |
+| [数据卡](docs/data_card.md) | 数据构建、质量与许可证 |
+| [模型卡](docs/model_card.md) | 适用范围、来源与发布清单 |
+| [技术决策框架](docs/technical_report.md) | 如何分析 SFT 与 RAG 的权衡 |
+| [已知限制](docs/limitations.md) | 指标、数据、硬件和解释边界 |
+| [路线图](docs/roadmap.md) | v0.1 之后的范围 |
+
+## 开发与贡献
 
 ```bash
 pip install -e '.[dev]'
@@ -155,23 +212,15 @@ pytest --cov=domainposttrain --cov-report=term-missing
 python -m build
 ```
 
-GitHub Actions 自动执行 lint、测试、数据确定性重建、离线集成闭环和包构建。PR CI 不下载大模型，也不假装完成 GPU 训练。
+GitHub Actions 自动检查 lint、测试、数据确定性重建、离线集成闭环和包构建。欢迎贡献代码或复现报告，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## 已知限制
+## 限制与许可证
 
-- 数据是为复现流程设计的微型虚构手册，不是广泛领域 benchmark；
-- BM25 是受控稀疏基线，不代表稠密或混合检索效果；
-- Exact/F1、拒答字符串和词面 groundedness 不能替代人工语义复核；
-- 8 条通用题只能暴露具体退化样本，不能代表完整通用能力；
-- DPO、偏好优化、分布式训练和生产部署不属于 v0.1。
+随附语料是微型虚构手册；BM25 是受控稀疏基线；词面 groundedness 和拒答检测都是代理指标；8 条通用题不能代表完整能力。DPO、分布式训练和生产部署不属于 v0.1。解释结果前请阅读[完整限制](docs/limitations.md)。
 
-详细边界见 [docs/limitations.md](docs/limitations.md)，选择微调或 RAG 的分析框架见 [docs/technical_report.md](docs/technical_report.md)。
+- **代码**：[Apache License 2.0](LICENSE)
+- **原创文档与标注**：[CC0 1.0](data/LICENSE.md) · [来源说明](data/SOURCES.md)
+- **项目文档**：[CC BY 4.0](docs/LICENSE.md)
+- **模型与适配器**：不包含第三方权重，仍须遵守基础模型条款
 
-## 许可证与来源
-
-- **代码**：[Apache License 2.0](LICENSE)；
-- **原创文档与标注**：[CC0 1.0](data/LICENSE.md)，来源见 [data/SOURCES.md](data/SOURCES.md)；
-- **项目文档**：[CC BY 4.0](docs/LICENSE.md)；
-- **模型与适配器**：不包含第三方权重。训练产物记录基础模型，仍须遵守基础模型许可证。
-
-不得提交单位私有数据、密钥、私有模型输出或未经授权的抓取文档。详见 [SECURITY.md](SECURITY.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)。
+不得提交单位私有数据、密钥、私有模型输出或未经授权的抓取文档。详见 [SECURITY.md](SECURITY.md)。
